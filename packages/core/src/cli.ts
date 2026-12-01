@@ -7,11 +7,22 @@ import { loadLocaleFile } from './locale.js';
 import { startServer } from './server.js';
 import { suggestTranslation, loadGlossary, glossaryFor, createProvider } from './assist.js';
 import { buildReport, renderHtml } from './report.js';
-import { writeFile } from 'node:fs/promises';
+import { writeFile, stat } from 'node:fs/promises';
 import { relative, join } from 'node:path';
 
 const args = process.argv.slice(2);
 const cmd = args[0];
+
+async function assertValidDir(dir: string): Promise<void> {
+  let st;
+  try {
+    st = await stat(dir);
+  } catch {
+    throw new Error(`directory not found: ${dir}`);
+  }
+  if (!st.isDirectory()) throw new Error(`not a directory: ${dir}`);
+}
+
 
 function parseFlags(rest: string[]): { positional: string[]; flags: Record<string, string | boolean> } {
   const positional: string[] = [];
@@ -56,6 +67,7 @@ function printJson(obj: unknown) {
   console.log(JSON.stringify(obj, null, 2));
 }
 
+async function main() {
 if (cmd === '--version' || cmd === '-v') {
   console.log(VERSION);
 } else if (cmd === '--help' || cmd === '-h' || !cmd) {
@@ -70,22 +82,26 @@ if (cmd === '--version' || cmd === '-v') {
 } else if (cmd === 'scan') {
   const { positional } = parseFlags(args.slice(1));
   const dir = positional[0] ?? '.';
+  await assertValidDir(dir);
   printJson(await scanProject(dir));
 } else if (cmd === 'diff') {
   const { positional, flags } = parseFlags(args.slice(1));
   const dir = positional[0] ?? '.';
+  await assertValidDir(dir);
   const locales = await loadLocales(dir);
   const source = typeof flags.source === 'string' ? flags.source : pickSource(locales);
   printJson(diffLocales(locales, source));
 } else if (cmd === 'stale') {
   const { positional, flags } = parseFlags(args.slice(1));
   const dir = positional[0] ?? '.';
+  await assertValidDir(dir);
   const locales = await loadLocales(dir);
   const source = typeof flags.source === 'string' ? flags.source : pickSource(locales);
   printJson(await analyzeStale(dir, { sourceLocale: source }));
 } else if (cmd === 'report') {
   const { positional, flags } = parseFlags(args.slice(1));
   const dir = positional[0] ?? '.';
+  await assertValidDir(dir);
   const format = typeof flags.format === 'string' ? flags.format : 'json';
   const out = typeof flags.out === 'string' ? flags.out : undefined;
   const failOn = typeof flags['fail-on'] === 'string' ? flags['fail-on'] : 'error';
@@ -110,6 +126,7 @@ if (cmd === '--version' || cmd === '-v') {
 } else if (cmd === 'suggest') {
   const { positional, flags } = parseFlags(args.slice(1));
   const dir = positional[0] ?? '.';
+  await assertValidDir(dir);
   const key = positional[1];
   const locale = positional[2];
   if (!key || !locale) { console.error('Usage: localize suggest <dir> <key> <locale> [--source-text <t>]'); process.exit(1); }
@@ -122,6 +139,7 @@ if (cmd === '--version' || cmd === '-v') {
 } else if (cmd === 'serve') {
   const { positional, flags } = parseFlags(args.slice(1));
   const dir = positional[0] ?? '.';
+  await assertValidDir(dir);
   const port = typeof flags.port === 'string' ? parseInt(flags.port, 10) : 4317;
   const { port: actual } = await startServer(dir, port);
   console.log(`LocalizeLab API serving ${dir} on http://127.0.0.1:${actual}`);
@@ -131,3 +149,9 @@ if (cmd === '--version' || cmd === '-v') {
   console.error(`Unknown command: ${cmd}`);
   process.exit(1);
 }
+}
+
+main().catch((err) => {
+  console.error(`localize: error: ${err instanceof Error ? err.message : String(err)}`);
+  process.exit(1);
+});
