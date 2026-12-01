@@ -60,8 +60,15 @@ export function createLocalizeServer(rootDir: string) {
 }
 
 export function startServer(rootDir: string, port: number): Promise<{ server: ReturnType<typeof createLocalizeServer>; port: number }> {
-  return new Promise((resolvePromise) => {
+  return new Promise((resolvePromise, rejectPromise) => {
     const server = createLocalizeServer(rootDir);
+    server.once('error', (err: NodeJS.ErrnoException) => {
+      if (err.code === 'EADDRINUSE') {
+        rejectPromise(new Error(`Port ${port} is already in use — is another localize serve running? Try --port <n>.`));
+      } else {
+        rejectPromise(err);
+      }
+    });
     server.listen(port, '127.0.0.1', () => {
       const addr = server.address();
       const actual = typeof addr === 'object' && addr ? addr.port : port;

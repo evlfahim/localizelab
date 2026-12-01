@@ -20,6 +20,8 @@ export interface SuggestResult {
   suggestion: string;
   provider: string;
   fallback: boolean;
+  untranslated: boolean;
+  note?: string;
   missingPlaceholders: string[];
 }
 
@@ -106,6 +108,7 @@ export async function suggestTranslation(
 ): Promise<SuggestResult> {
   let raw: string;
   let fallback = false;
+  const isOffline = provider.name === 'offline';
   try {
     raw = await provider.translate(req);
   } catch {
@@ -113,12 +116,22 @@ export async function suggestTranslation(
     fallback = true;
   }
   const { text, missing, fallback: phFallback } = preservePlaceholders(raw, req.sourceText);
+  const untranslated = isOffline || fallback || phFallback;
+  const note = isOffline
+    ? 'Offline provider: source text returned (glossary applied); not a real translation. Set LOCALIZE_LLM_ENDPOINT for real translation.'
+    : fallback
+      ? 'Provider failed; offline fallback used (source text, glossary applied).'
+      : phFallback
+        ? 'Placeholder check failed; source text returned.'
+        : undefined;
   return {
     key: req.key,
     locale: req.targetLocale,
     suggestion: text,
     provider: provider.name,
     fallback: fallback || phFallback,
+    untranslated,
+    note,
     missingPlaceholders: missing,
   };
 }

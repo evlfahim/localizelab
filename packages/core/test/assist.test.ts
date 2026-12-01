@@ -59,3 +59,22 @@ describe('assist', () => {
     } finally { globalThis.fetch = origFetch; }
   });
 });
+
+describe('offline suggest marking', () => {
+  it('offline provider marks result untranslated with note', async () => {
+    const r = await suggestTranslation({ key: 'k', sourceText: 'Hello world', targetLocale: 'fr', glossary: { world: 'monde' } }, new OfflineProvider());
+    expect(r.untranslated).toBe(true);
+    expect(r.note).toMatch(/offline/i);
+  });
+  it('provider failure marks untranslated with note', async () => {
+    const r = await suggestTranslation({ key: 'k', sourceText: 'Hello', targetLocale: 'fr' }, { name: 'broken', translate: async () => { throw new Error('down'); } });
+    expect(r.untranslated).toBe(true);
+    expect(r.fallback).toBe(true);
+    expect(r.note).toMatch(/provider failed/i);
+  });
+  it('real provider with placeholders intact is translated', async () => {
+    const r = await suggestTranslation({ key: 'k', sourceText: 'Hello {name}', targetLocale: 'fr' }, { name: 'local-llm', translate: async () => 'Bonjour {name}' });
+    expect(r.untranslated).toBe(false);
+    expect(r.note).toBeUndefined();
+  });
+});

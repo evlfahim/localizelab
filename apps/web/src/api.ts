@@ -27,7 +27,7 @@ export async function postDelete(locale: string, key: string): Promise<ProjectSt
   return res.json();
 }
 
-export async function postSuggest(key: string, locale: string, sourceText?: string): Promise<{ key: string; locale: string; suggestion: string; provider: string; fallback: boolean; missingPlaceholders: string[] }> {
+export async function postSuggest(key: string, locale: string, sourceText?: string): Promise<{ key: string; locale: string; suggestion: string; provider: string; fallback: boolean; untranslated: boolean; note?: string; missingPlaceholders: string[] }> {
   const res = await fetch('/api/suggest', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },

@@ -55,3 +55,4 @@ code { background: #0f1115; padding: 0.1rem 0.3rem; border-radius: 4px; }
 .cellwrap .cell, .cellwrap .cell-input { flex: 1; }
 .suggest { background: transparent; border: 1px solid transparent; border-radius: 4px; cursor: pointer; font-size: 13px; padding: 2px 4px; opacity: 0.5; }
 .suggest:hover { opacity: 1; border-color: #444; }
+.suggest-note { background: #fff8e1; border: 1px solid #f0d98c; color: #6b5300; padding: 6px 10px; border-radius: 6px; margin-bottom: 8px; font-size: 12px; }
