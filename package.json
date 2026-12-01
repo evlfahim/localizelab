@@ -1,0 +1,21 @@
+{
+  "name": "localize-lab",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local-first i18n workbench",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces",
+    "test": "npm run test --workspaces --if-present",
+    "dev": "npm run dev -w apps/web",
+    "cli": "node packages/core/dist/cli.js"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
+  }
+}

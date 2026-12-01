@@ -28,7 +28,7 @@ TypeScript/Node.js core engine (scanner, diff, stale-key analysis, file I/O) wit
 VS Code extension wrapping the same TypeScript core: activity-bar sidebar (health tree), editor hovers/decorations, document links, and one-click code actions; core stays UI-agnostic so the web app and plugin share it
 
 ## Steps
-- [ ] 1. Scaffold the project: npm workspace with packages/core (engine) and apps/web (Vite+React), plus a test runner (vitest)
+- [x] 1. Scaffold the project: npm workspace with packages/core (engine) and apps/web (Vite+React), plus a test runner (vitest)
 - [ ] 2. Write core scanner: regex/AST-based extraction of translation keys and file:line usages for JS/TS/Python/Go/Ruby/Java/PHP/Rust
 - [ ] 3. Add locale file parsers/writers for JSON/JSONC, YAML, and .properties with round-trip preservation
 - [ ] 4. Implement locale diff engine: per-key comparison across languages, placeholder-mismatch and expansion-risk checks
