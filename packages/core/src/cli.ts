@@ -5,6 +5,7 @@ import { diffLocales } from './diff.js';
 import { analyzeStale, findLocaleFiles } from './stale.js';
 import { loadLocaleFile } from './locale.js';
 import { startServer } from './server.js';
+import { suggestTranslation, loadGlossary, glossaryFor, createProvider } from './assist.js';
 import { relative, join } from 'node:path';
 
 const args = process.argv.slice(2);
@@ -63,6 +64,7 @@ if (cmd === '--version' || cmd === '-v') {
   console.log('  diff   <dir> [--source <l>]  Compare locales (JSON)');
   console.log('  stale  <dir> [--source <l>]  Flag unused/missing/changed keys (JSON)');
   console.log('  report <dir> [--source <l>]  Combined health report (JSON)');
+  console.log('  suggest <dir> <key> <locale> [--source-text <t>]  Suggest a translation (JSON)');
 } else if (cmd === 'scan') {
   const { positional } = parseFlags(args.slice(1));
   const dir = positional[0] ?? '.';
@@ -97,6 +99,18 @@ if (cmd === '--version' || cmd === '-v') {
     missingKeys: stale.missingKeys,
     changedSinceSync: stale.changedSinceSync,
   });
+} else if (cmd === 'suggest') {
+  const { positional, flags } = parseFlags(args.slice(1));
+  const dir = positional[0] ?? '.';
+  const key = positional[1];
+  const locale = positional[2];
+  if (!key || !locale) { console.error('Usage: localize suggest <dir> <key> <locale> [--source-text <t>]'); process.exit(1); }
+  const locales = await loadLocales(dir);
+  const sourceName = typeof flags.source === 'string' ? flags.source : pickSource(locales);
+  const srcText = typeof flags['source-text'] === 'string' ? flags['source-text'] as string : (sourceName ? locales[sourceName]?.entries.find((e: { key: string; value: string }) => e.key === key)?.value : undefined) ?? '';
+  const glossary = await loadGlossary(dir);
+  const result = await suggestTranslation({ key, sourceText: srcText, targetLocale: locale, glossary: glossaryFor(glossary, locale) }, createProvider());
+  printJson(result);
 } else if (cmd === 'serve') {
   const { positional, flags } = parseFlags(args.slice(1));
   const dir = positional[0] ?? '.';

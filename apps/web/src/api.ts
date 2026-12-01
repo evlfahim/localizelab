@@ -26,3 +26,13 @@ export async function postDelete(locale: string, key: string): Promise<ProjectSt
   if (!res.ok) throw new Error(await res.text());
   return res.json();
 }
+
+export async function postSuggest(key: string, locale: string, sourceText?: string): Promise<{ key: string; locale: string; suggestion: string; provider: string; fallback: boolean; missingPlaceholders: string[] }> {
+  const res = await fetch('/api/suggest', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ key, locale, sourceText }),
+  });
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}

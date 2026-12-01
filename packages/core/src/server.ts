@@ -1,6 +1,8 @@
 import { createServer } from 'node:http';
 import { resolve } from 'node:path';
 import { loadProjectState, setLocaleValue, deleteLocaleValue } from './project.js';
+import { suggestTranslation, loadGlossary, glossaryFor, createProvider } from './assist.js';
+import { loadLocales } from './project.js';
 
 function sendJson(res: import('node:http').ServerResponse, status: number, body: unknown) {
   const payload = JSON.stringify(body);
@@ -34,6 +36,21 @@ export function createLocalizeServer(rootDir: string) {
           ? await deleteLocaleValue(root, locale, key)
           : await setLocaleValue(root, locale, key, typeof value === 'string' ? value : '');
         return sendJson(res, 200, state);
+      }
+      if (req.method === 'POST' && url.pathname === '/api/suggest') {
+        const body = JSON.parse(await readBody(req));
+        const { key, locale, sourceText } = body ?? {};
+        if (typeof key !== 'string' || typeof locale !== 'string') {
+          return sendJson(res, 400, { error: 'key and locale (strings) are required' });
+        }
+        const { locales } = await loadLocales(root);
+        const sourceName = Object.keys(locales).find((n) => /(^|\/)en(-|\.|$)/i.test(n)) ?? Object.keys(locales)[0];
+        const srcText = typeof sourceText === 'string' && sourceText
+          ? sourceText
+          : locales[sourceName]?.entries.find((e) => e.key === key)?.value ?? '';
+        const glossary = await loadGlossary(root);
+        const result = await suggestTranslation({ key, sourceText: srcText, targetLocale: locale, glossary: glossaryFor(glossary, locale) }, createProvider());
+        return sendJson(res, 200, result);
       }
       sendJson(res, 404, { error: 'Not found' });
     } catch (err) {

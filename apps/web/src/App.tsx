@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { ProjectState } from '@localize-lab/core';
-import { fetchState, postValue, postDelete } from './api';
+import { fetchState, postValue, postDelete, postSuggest } from './api';
 
 type Tab = 'grid' | 'diff' | 'health';
 
@@ -13,6 +13,18 @@ export default function App() {
   const [saving, setSaving] = useState<string | null>(null);
   const [undoStack, setUndoStack] = useState<{ locale: string; key: string; prev: string | undefined; next: string }[]>([]);
   const [lastEdit, setLastEdit] = useState<string | null>(null);
+  const [suggesting, setSuggesting] = useState<string | null>(null);
+
+  const suggest = async (locale: string, key: string) => {
+    const id = `${locale}:${key}`;
+    setSuggesting(id);
+    try {
+      const src = valueOf(state?.sourceLocale ?? '', key);
+      const res = await postSuggest(key, locale, src);
+      await save(locale, key, res.suggestion);
+    } catch (e) { setError(e instanceof Error ? e.message : String(e)); }
+    finally { setSuggesting(null); }
+  };
 
   const load = async () => {
     try { setState(await fetchState()); setError(null); }
@@ -120,7 +132,7 @@ export default function App() {
         </aside>
         <main className="content">
           {tab === 'grid' && (
-            <Grid state={state} keys={filtered} valueOf={valueOf} save={save} saving={saving} changed={changed} />
+            <Grid state={state} keys={filtered} valueOf={valueOf} save={save} saving={saving} changed={changed} suggest={suggest} suggesting={suggesting} />
           )}
           {tab === 'diff' && <DiffView state={state} keys={filtered} />}
           {tab === 'health' && <HealthView state={state} />}
@@ -134,12 +146,14 @@ function Shell({ children }: { children: React.ReactNode }) {
   return <div className="app">{children}</div>;
 }
 
-function Grid({ state, keys, valueOf, save, saving, changed }: {
+function Grid({ state, keys, valueOf, save, saving, changed, suggest, suggesting }: {
   state: ProjectState; keys: string[];
   valueOf: (l: string, k: string) => string | undefined;
   save: (l: string, k: string, v: string) => void;
   saving: string | null;
   changed: Set<string>;
+  suggest: (l: string, k: string) => void;
+  suggesting: string | null;
 }) {
   return (
     <table className="grid">
@@ -155,7 +169,10 @@ function Grid({ state, keys, valueOf, save, saving, changed }: {
               const id = `${l.name}:${k}`;
               return (
                 <td key={l.name} className={v === undefined ? 'missing' : changed.has(id) ? 'changed' : ''}>
-                  <Cell value={v} placeholder="— missing —" onSave={(nv) => save(l.name, k, nv)} saving={saving === id} />
+                  <div className="cellwrap">
+                    <Cell value={v} placeholder="— missing —" onSave={(nv) => save(l.name, k, nv)} saving={saving === id} />
+                    <button className="suggest" title="Suggest translation" disabled={suggesting === id} onClick={() => suggest(l.name, k)}>{suggesting === id ? '…' : '✨'}</button>
+                  </div>
                 </td>
               );
             })}

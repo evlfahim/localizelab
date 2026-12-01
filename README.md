@@ -40,3 +40,13 @@ The sidebar lists every key (from code + locales) with badges for unused/missing
 
 ## Status
 Steps 1-7 done: scaffold, scanner, locale parsers/writers, diff engine, stale-key analysis, CLI, web app (health tree sidebar, locale diff view, translation grid editor with inline cell editing).
+
+## Translation assist
+
+Optional, pluggable translation assist with glossary support and placeholder preservation.
+
+- `localize suggest <dir> <key> <locale> [--source-text <t>]` — prints a JSON suggestion.
+- Web UI: ✨ button on each grid cell suggests and writes the value back.
+- Provider: set `LOCALIZE_LLM_ENDPOINT` (e.g. `http://localhost:11434`) to use a local Ollama-style `/api/generate` endpoint; otherwise the deterministic offline provider is used. `LOCALIZE_LLM_MODEL` overrides the model.
+- Glossary: `glossary.json` at the project root — either flat `{ "term": "translation" }` or per-locale `{ "fr": { "term": "translation" } }`.
+- Placeholders (`{name}`, `%s`, etc.) are preserved; if a provider drops them, the suggestion falls back to the source text and `fallback: true` is reported.

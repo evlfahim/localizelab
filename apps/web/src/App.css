@@ -51,3 +51,7 @@ code { background: #0f1115; padding: 0.1rem 0.3rem; border-radius: 4px; }
 .toast button { background: #374151; color: #f9fafb; border: 1px solid #4b5563; border-radius: 6px; padding: 4px 8px; cursor: pointer; }
 .toast button:disabled { opacity: .5; cursor: default; }
 .topbar button:disabled { opacity: .5; cursor: default; }
+.cellwrap { display: flex; gap: 4px; align-items: center; }
+.cellwrap .cell, .cellwrap .cell-input { flex: 1; }
+.suggest { background: transparent; border: 1px solid transparent; border-radius: 4px; cursor: pointer; font-size: 13px; padding: 2px 4px; opacity: 0.5; }
+.suggest:hover { opacity: 1; border-color: #444; }
