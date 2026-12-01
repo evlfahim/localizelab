@@ -42,5 +42,5 @@ VS Code extension wrapping the same TypeScript core: activity-bar sidebar (healt
 - [x] 12. Write the README: how to run the CLI and web app locally, and how to wrap the core as a VS Code plugin (sidebar, hovers, code actions)
 - [x] 13. Add friendly error handling for missing/invalid directories (clean message, non-zero exit) across scan/diff/stale/report/suggest
 - [x] 14. Fix `localize --help` to list all commands including serve, and make `report --format both` default output into the target project dir instead of CWD
-- [ ] 15. Make stale 'changed since HEAD' report empty/unknown for untracked files instead of flagging every key
+- [x] 15. Make stale 'changed since HEAD' report empty/unknown for untracked files instead of flagging every key
 - [ ] 16. Add port-in-use handling to `localize serve` and make offline suggest clearly mark fallback/untranslated output

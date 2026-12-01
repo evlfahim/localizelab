@@ -52,6 +52,15 @@ describe('analyzeStale', () => {
     expect(changed!.newValue).toBe('Salut');
   });
 
+  it('reports nothing for untracked locale files', async () => {
+    await execFileAsync('git', ['init', '-q'], { cwd: dir });
+    await execFileAsync('git', ['add', 'app.ts'], { cwd: dir });
+    await execFileAsync('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', 'commit', '-q', '-m', 'init'], { cwd: dir });
+    const report = await analyzeStale(dir);
+    expect(report.gitAvailable).toBe(true);
+    expect(report.changedSinceSync).toEqual([]);
+  });
+
   it('reports gitAvailable=false outside a repo', async () => {
     const report = await analyzeStale(dir);
     expect(report.gitAvailable).toBe(false);

@@ -77,6 +77,15 @@ async function gitAvailable(rootDir: string): Promise<boolean> {
   }
 }
 
+async function gitTracked(rootDir: string, relPath: string): Promise<boolean> {
+  try {
+    await execFileAsync('git', ['-C', rootDir, 'ls-files', '--error-unmatch', '--', relPath]);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 async function gitShowFile(rootDir: string, relPath: string): Promise<string | undefined> {
   try {
     const { stdout } = await execFileAsync('git', ['-C', rootDir, 'show', `HEAD:${relPath}`], { maxBuffer: 20 * 1024 * 1024 });
@@ -142,6 +151,7 @@ export async function analyzeStale(rootDir: string, options: StaleOptions = {}):
     for (const f of files) {
       const rel = relative(rootDir, f);
       const name = rel.replace(/\.[^.]+$/, '').replace(/[\\/]/g, '/');
+      if (!(await gitTracked(rootDir, rel))) continue; // untracked: no baseline, report nothing
       const committed = await gitShowFile(rootDir, rel);
       const committedData: LocaleData | undefined = committed !== undefined
         ? parseLocale(committed, detectFormat(f))
