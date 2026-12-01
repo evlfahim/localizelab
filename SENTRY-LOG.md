@@ -1,0 +1,1 @@
+- 2026-12-01 15:42 Step 1 done: Scaffolded npm workspace: packages/core (TypeScript engine + localize CLI, vitest tests) and apps/web (Vite+React, vitest test). Build passes, all tests pass, CLI runs (--help/--version). README added.
