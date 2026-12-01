@@ -6,6 +6,8 @@ import { analyzeStale, findLocaleFiles } from './stale.js';
 import { loadLocaleFile } from './locale.js';
 import { startServer } from './server.js';
 import { suggestTranslation, loadGlossary, glossaryFor, createProvider } from './assist.js';
+import { buildReport, renderHtml } from './report.js';
+import { writeFile } from 'node:fs/promises';
 import { relative, join } from 'node:path';
 
 const args = process.argv.slice(2);
@@ -63,7 +65,7 @@ if (cmd === '--version' || cmd === '-v') {
   console.log('  scan   <dir>                 Extract translation keys and usages (JSON)');
   console.log('  diff   <dir> [--source <l>]  Compare locales (JSON)');
   console.log('  stale  <dir> [--source <l>]  Flag unused/missing/changed keys (JSON)');
-  console.log('  report <dir> [--source <l>]  Combined health report (JSON)');
+  console.log('  report <dir> [--source <l>] [--format json|html|both] [--out <file>] [--fail-on error|warning|never]  Health report (exit 1 on failure)');
   console.log('  suggest <dir> <key> <locale> [--source-text <t>]  Suggest a translation (JSON)');
 } else if (cmd === 'scan') {
   const { positional } = parseFlags(args.slice(1));
@@ -84,21 +86,27 @@ if (cmd === '--version' || cmd === '-v') {
 } else if (cmd === 'report') {
   const { positional, flags } = parseFlags(args.slice(1));
   const dir = positional[0] ?? '.';
-  const [scan, locales] = await Promise.all([scanProject(dir), loadLocales(dir)]);
-  const source = typeof flags.source === 'string' ? flags.source : pickSource(locales);
-  const stale = await analyzeStale(dir, { sourceLocale: source });
-  const diff = Object.keys(locales).length > 0 ? diffLocales(locales, source) : undefined;
-  printJson({
-    generatedAt: new Date().toISOString(),
-    root: dir,
-    scan: { keys: scan.keys.length, usages: scan.usages.length, files: scan.files.length },
-    diff: diff?.summary,
-    stale: stale.summary,
-    gitAvailable: stale.gitAvailable,
-    unusedKeys: stale.unusedKeys,
-    missingKeys: stale.missingKeys,
-    changedSinceSync: stale.changedSinceSync,
-  });
+  const format = typeof flags.format === 'string' ? flags.format : 'json';
+  const out = typeof flags.out === 'string' ? flags.out : undefined;
+  const failOn = typeof flags['fail-on'] === 'string' ? flags['fail-on'] : 'error';
+  const report = await buildReport(dir, { sourceLocale: typeof flags.source === 'string' ? flags.source : undefined });
+  if (format === 'html') {
+    const html = renderHtml(report);
+    if (out) { await writeFile(out, html); console.log(`Wrote HTML report to ${out}`); }
+    else console.log(html);
+  } else if (format === 'both') {
+    const jsonOut = out ? out.replace(/\.html?$/i, '') + '.json' : undefined;
+    const htmlOut = out ?? 'report.html';
+    await writeFile(htmlOut, renderHtml(report));
+    await writeFile(jsonOut ?? 'report.json', JSON.stringify(report, null, 2));
+    console.log(`Wrote reports to ${htmlOut} and ${jsonOut ?? 'report.json'}`);
+  } else {
+    printJson(report);
+  }
+  const errors = report.summary.errors;
+  const warnings = report.summary.warnings;
+  const fail = failOn === 'error' ? errors > 0 : failOn === 'warning' ? (errors > 0 || warnings > 0) : failOn === 'never' ? false : errors > 0;
+  process.exit(fail ? 1 : 0);
 } else if (cmd === 'suggest') {
   const { positional, flags } = parseFlags(args.slice(1));
   const dir = positional[0] ?? '.';

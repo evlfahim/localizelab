@@ -19,7 +19,7 @@ Local-first i18n workbench: scans code, ties every translation key to its usages
 - `localize scan <dir>` — extract translation keys + file:line usages (JSON)
 - `localize diff <dir> [--source <locale>]` — per-key cross-locale comparison (JSON)
 - `localize stale <dir> [--source <locale>]` — unused/missing/changed-since-HEAD keys (JSON)
-- `localize report <dir> [--source <locale>]` — combined health report (JSON)
+- `localize report <dir> [--source <locale>] [--format json|html|both] [--out <file>] [--fail-on error|warning|never]` — CI health report (JSON/HTML). Exits 1 when errors are found (or warnings with `--fail-on warning`), 0 otherwise. `--format both` writes an HTML report plus a sibling JSON file.
 - `localize serve <dir> [--port <n>]` — start the local API server used by the web app
 
 Default source locale is an `en*` locale if present, else the first found.

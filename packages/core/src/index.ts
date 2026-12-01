@@ -12,5 +12,7 @@ export { createLocalizeServer, startServer } from './server.js';
 export type { StaleReport, UnusedKey, MissingKey, ChangedValue, StaleOptions } from './stale.js';
 export type { LocaleData, LocaleEntry, LocaleFormat } from './locale.js';
 export { deleteLocaleValue } from './project.js';
+export { buildReport, renderHtml } from './report.js';
+export type { HealthReport, ReportIssue, ReportOptions } from './report.js';
 export { suggestTranslation, createProvider, OfflineProvider, LocalLLMProvider, applyGlossary, preservePlaceholders, loadGlossary, glossaryFor } from './assist.js';
 export type { TranslationProvider, SuggestRequest, SuggestResult, Glossary, GlossaryEntry } from './assist.js';
