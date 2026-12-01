@@ -39,4 +39,4 @@ VS Code extension wrapping the same TypeScript core: activity-bar sidebar (healt
 - [x] 9. Add optional translation assist: pluggable provider interface (local LLM/offline) with glossary and placeholder preservation
 - [x] 10. Add CI report export: JSON/HTML health report with exit codes for missing/stale keys
 - [x] 11. Write integration tests covering scan->diff->stale pipeline on a fixture project
-- [ ] 12. Write the README: how to run the CLI and web app locally, and how to wrap the core as a VS Code plugin (sidebar, hovers, code actions)
+- [x] 12. Write the README: how to run the CLI and web app locally, and how to wrap the core as a VS Code plugin (sidebar, hovers, code actions)

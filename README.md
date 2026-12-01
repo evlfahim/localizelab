@@ -38,9 +38,6 @@ The UI has three views:
 
 The sidebar lists every key (from code + locales) with badges for unused/missing/placeholder/expansion-risk.
 
-## Status
-Steps 1-7 done: scaffold, scanner, locale parsers/writers, diff engine, stale-key analysis, CLI, web app (health tree sidebar, locale diff view, translation grid editor with inline cell editing).
-
 ## Translation assist
 
 Optional, pluggable translation assist with glossary support and placeholder preservation.
@@ -50,3 +47,16 @@ Optional, pluggable translation assist with glossary support and placeholder pre
 - Provider: set `LOCALIZE_LLM_ENDPOINT` (e.g. `http://localhost:11434`) to use a local Ollama-style `/api/generate` endpoint; otherwise the deterministic offline provider is used. `LOCALIZE_LLM_MODEL` overrides the model.
 - Glossary: `glossary.json` at the project root — either flat `{ "term": "translation" }` or per-locale `{ "fr": { "term": "translation" } }`.
 - Placeholders (`{name}`, `%s`, etc.) are preserved; if a provider drops them, the suggestion falls back to the source text and `fallback: true` is reported.
+
+## VS Code plugin (planned)
+The core engine is UI-agnostic (`packages/core`), so it can be wrapped as a VS Code extension without changes:
+
+- **Sidebar (health tree)** — an Activity Bar view that calls `loadProjectState()` / `analyzeStale()` / `buildReport()` and renders per-locale coverage, missing keys, unused keys, placeholder mismatches and expansion-risk badges.
+- **Editor hovers** — a `HoverProvider` on translation-key usages (`t('key')`, `i18n.t('key')`, etc.) that shows the key's values across locales and its file:line references, using `scanProject()`.
+- **Code actions / one-click edits** — a `CodeActionProvider` that offers inline value edits; on accept, call `setLocaleValue()` (or `saveLocaleFile()`) to write the change back to the locale file, with undo via the workspace edit API.
+- **Document links** — link a key in the editor to its locale-file entry (and vice versa).
+
+Suggested extension layout: `packages/vscode-extension` with `package.json` (`contributes.views`, `contributes.commands`, `contributes.configuration`), a thin `extension.ts` that imports the core, and the same `packages/core` build as a dependency. The web app and the plugin share the engine, so CLI, web and plugin stay consistent.
+
+## Status
+Steps 1-11 done: scaffold, scanner, locale parsers/writers, diff engine, stale-key analysis, CLI, web app, one-click edits, translation assist, CI report export, integration tests.
