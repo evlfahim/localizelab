@@ -47,3 +47,7 @@ td.changed { background: #2a2417; }
 .health ul { padding-left: 1.2rem; }
 .health li { margin: 0.25rem 0; font-size: 0.85rem; }
 code { background: #0f1115; padding: 0.1rem 0.3rem; border-radius: 4px; }
+.toast { position: fixed; bottom: 16px; right: 16px; background: #1f2937; color: #f9fafb; padding: 8px 12px; border-radius: 8px; display: flex; gap: 10px; align-items: center; box-shadow: 0 4px 12px rgba(0,0,0,.3); z-index: 10; }
+.toast button { background: #374151; color: #f9fafb; border: 1px solid #4b5563; border-radius: 6px; padding: 4px 8px; cursor: pointer; }
+.toast button:disabled { opacity: .5; cursor: default; }
+.topbar button:disabled { opacity: .5; cursor: default; }

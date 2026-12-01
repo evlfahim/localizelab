@@ -11,3 +11,4 @@ export type { ProjectState, LoadedLocale } from './project.js';
 export { createLocalizeServer, startServer } from './server.js';
 export type { StaleReport, UnusedKey, MissingKey, ChangedValue, StaleOptions } from './stale.js';
 export type { LocaleData, LocaleEntry, LocaleFormat } from './locale.js';
+export { deleteLocaleValue } from './project.js';

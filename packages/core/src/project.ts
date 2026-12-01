@@ -73,4 +73,15 @@ export async function setLocaleValue(rootDir: string, localeName: string, key: s
   return loadProjectState(rootDir);
 }
 
+export async function deleteLocaleValue(rootDir: string, localeName: string, key: string): Promise<ProjectState> {
+  const { files } = await loadLocales(rootDir);
+  const file = files.find((f) => f.name === localeName);
+  if (!file) throw new Error(`Locale "${localeName}" not found`);
+  const abs = join(rootDir, file.path);
+  const data = await loadLocaleFile(abs);
+  const next = { ...data, entries: data.entries.filter((e) => e.key !== key) };
+  await saveLocaleFile(abs, next);
+  return loadProjectState(rootDir);
+}
+
 export { getValue };

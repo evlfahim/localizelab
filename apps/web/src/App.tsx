@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { ProjectState } from '@localize-lab/core';
-import { fetchState, postValue } from './api';
+import { fetchState, postValue, postDelete } from './api';
 
 type Tab = 'grid' | 'diff' | 'health';
 
@@ -11,6 +11,8 @@ export default function App() {
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const [filter, setFilter] = useState('');
   const [saving, setSaving] = useState<string | null>(null);
+  const [undoStack, setUndoStack] = useState<{ locale: string; key: string; prev: string | undefined; next: string }[]>([]);
+  const [lastEdit, setLastEdit] = useState<string | null>(null);
 
   const load = async () => {
     try { setState(await fetchState()); setError(null); }
@@ -35,11 +37,44 @@ export default function App() {
     state?.locales.find((l) => l.name === locale)?.entries.find((e) => e.key === key)?.value;
 
   const save = async (locale: string, key: string, value: string) => {
+    const prev = valueOf(locale, key);
+    if (prev === value) return;
     setSaving(`${locale}:${key}`);
-    try { setState(await postValue(locale, key, value)); }
-    catch (e) { setError(e instanceof Error ? e.message : String(e)); }
+    try {
+      setState(await postValue(locale, key, value));
+      setUndoStack((st) => [...st.slice(-49), { locale, key, prev, next: value }]);
+      setLastEdit(`${locale}:${key}`);
+    } catch (e) { setError(e instanceof Error ? e.message : String(e)); }
     finally { setSaving(null); }
   };
+
+  const undo = async () => {
+    const last = undoStack[undoStack.length - 1];
+    if (!last) return;
+    setUndoStack((st) => st.slice(0, -1));
+    setSaving(`${last.locale}:${last.key}`);
+    try {
+      if (last.prev === undefined) {
+        setState(await postDelete(last.locale, last.key));
+      } else {
+        setState(await postValue(last.locale, last.key, last.prev));
+      }
+      setLastEdit(`${last.locale}:${last.key} (undone)`);
+    } catch (e) { setError(e instanceof Error ? e.message : String(e)); }
+    finally { setSaving(null); }
+  };
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
+        const t = e.target as HTMLElement;
+        if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+        e.preventDefault(); undo();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
 
   if (error && !state) return <Shell><div className="err">Error: {error}<br/><small>Start the API with <code>npm run cli -- serve &lt;dir&gt;</code> and the dev server with <code>npm run dev</code>.</small></div></Shell>;
   if (!state) return <Shell><div className="muted">Loading…</div></Shell>;
@@ -59,9 +94,11 @@ export default function App() {
             <button key={t} className={tab === t ? 'active' : ''} onClick={() => setTab(t)}>{t}</button>
           ))}
         </nav>
+        <button onClick={undo} disabled={undoStack.length === 0 || saving !== null} title="Undo last edit (Ctrl+Z)">↶ undo{undoStack.length ? ` (${undoStack.length})` : ''}</button>
         <button onClick={load}>↻ refresh</button>
       </header>
       {error && <div className="err">{error}</div>}
+      {lastEdit && <div className="toast">Saved <code>{lastEdit}</code> <button onClick={undo} disabled={undoStack.length === 0}>Undo</button></div>}
       <div className="layout">
         <aside className="sidebar">
           <input className="filter" placeholder="Filter keys…" value={filter} onChange={(e) => setFilter(e.target.value)} />

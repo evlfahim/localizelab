@@ -1,6 +1,6 @@
 import { createServer } from 'node:http';
 import { resolve } from 'node:path';
-import { loadProjectState, setLocaleValue } from './project.js';
+import { loadProjectState, setLocaleValue, deleteLocaleValue } from './project.js';
 
 function sendJson(res: import('node:http').ServerResponse, status: number, body: unknown) {
   const payload = JSON.stringify(body);
@@ -26,11 +26,13 @@ export function createLocalizeServer(rootDir: string) {
       }
       if (req.method === 'POST' && url.pathname === '/api/value') {
         const body = JSON.parse(await readBody(req));
-        const { locale, key, value } = body ?? {};
-        if (typeof locale !== 'string' || typeof key !== 'string' || typeof value !== 'string') {
-          return sendJson(res, 400, { error: 'locale, key and value (strings) are required' });
+        const { locale, key, value, delete: del } = body ?? {};
+        if (typeof locale !== 'string' || typeof key !== 'string') {
+          return sendJson(res, 400, { error: 'locale and key (strings) are required' });
         }
-        const state = await setLocaleValue(root, locale, key, value);
+        const state = del === true
+          ? await deleteLocaleValue(root, locale, key)
+          : await setLocaleValue(root, locale, key, typeof value === 'string' ? value : '');
         return sendJson(res, 200, state);
       }
       sendJson(res, 404, { error: 'Not found' });

@@ -16,3 +16,13 @@ export async function postValue(locale: string, key: string, value: string): Pro
   if (!res.ok) throw new Error(await res.text());
   return res.json();
 }
+
+export async function postDelete(locale: string, key: string): Promise<ProjectState> {
+  const res = await fetch('/api/value', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ locale, key, delete: true }),
+  });
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
