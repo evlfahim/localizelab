@@ -31,7 +31,7 @@ VS Code extension wrapping the same TypeScript core: activity-bar sidebar (healt
 - [x] 1. Scaffold the project: npm workspace with packages/core (engine) and apps/web (Vite+React), plus a test runner (vitest)
 - [x] 2. Write core scanner: regex/AST-based extraction of translation keys and file:line usages for JS/TS/Python/Go/Ruby/Java/PHP/Rust
 - [x] 3. Add locale file parsers/writers for JSON/JSONC, YAML, and .properties with round-trip preservation
-- [ ] 4. Implement locale diff engine: per-key comparison across languages, placeholder-mismatch and expansion-risk checks
+- [x] 4. Implement locale diff engine: per-key comparison across languages, placeholder-mismatch and expansion-risk checks
 - [ ] 5. Implement stale-key analysis: unused keys, missing keys per locale, and values changed since last sync (git-aware)
 - [ ] 6. Build the CLI: `localize scan`, `localize diff`, `localize stale`, `localize report` commands with JSON output
 - [ ] 7. Build the web app: health tree sidebar, locale diff view, and translation grid editor with inline cell editing
