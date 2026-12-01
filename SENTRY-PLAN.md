@@ -34,7 +34,7 @@ VS Code extension wrapping the same TypeScript core: activity-bar sidebar (healt
 - [x] 4. Implement locale diff engine: per-key comparison across languages, placeholder-mismatch and expansion-risk checks
 - [x] 5. Implement stale-key analysis: unused keys, missing keys per locale, and values changed since last sync (git-aware)
 - [x] 6. Build the CLI: `localize scan`, `localize diff`, `localize stale`, `localize report` commands with JSON output
-- [ ] 7. Build the web app: health tree sidebar, locale diff view, and translation grid editor with inline cell editing
+- [x] 7. Build the web app: health tree sidebar, locale diff view, and translation grid editor with inline cell editing
 - [ ] 8. Add one-click edits: inline value editing with write-back to locale files and undo support
 - [ ] 9. Add optional translation assist: pluggable provider interface (local LLM/offline) with glossary and placeholder preservation
 - [ ] 10. Add CI report export: JSON/HTML health report with exit codes for missing/stale keys
