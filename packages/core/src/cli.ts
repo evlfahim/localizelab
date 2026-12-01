@@ -79,6 +79,7 @@ if (cmd === '--version' || cmd === '-v') {
   console.log('  stale  <dir> [--source <l>]  Flag unused/missing/changed keys (JSON)');
   console.log('  report <dir> [--source <l>] [--format json|html|both] [--out <file>] [--fail-on error|warning|never]  Health report (exit 1 on failure)');
   console.log('  suggest <dir> <key> <locale> [--source-text <t>]  Suggest a translation (JSON)');
+  console.log('  serve   <dir> [--port <n>]   Start the local web API server (default port 4317)');
 } else if (cmd === 'scan') {
   const { positional } = parseFlags(args.slice(1));
   const dir = positional[0] ?? '.';
@@ -111,11 +112,11 @@ if (cmd === '--version' || cmd === '-v') {
     if (out) { await writeFile(out, html); console.log(`Wrote HTML report to ${out}`); }
     else console.log(html);
   } else if (format === 'both') {
-    const jsonOut = out ? out.replace(/\.html?$/i, '') + '.json' : undefined;
-    const htmlOut = out ?? 'report.html';
+    const jsonOut = out ? out.replace(/\.html?$/i, '') + '.json' : join(dir, 'report.json');
+    const htmlOut = out ?? join(dir, 'report.html');
     await writeFile(htmlOut, renderHtml(report));
-    await writeFile(jsonOut ?? 'report.json', JSON.stringify(report, null, 2));
-    console.log(`Wrote reports to ${htmlOut} and ${jsonOut ?? 'report.json'}`);
+    await writeFile(jsonOut, JSON.stringify(report, null, 2));
+    console.log(`Wrote reports to ${htmlOut} and ${jsonOut}`);
   } else {
     printJson(report);
   }
