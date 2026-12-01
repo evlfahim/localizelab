@@ -4,6 +4,7 @@ import { scanProject } from './scanner.js';
 import { diffLocales } from './diff.js';
 import { analyzeStale, findLocaleFiles } from './stale.js';
 import { loadLocaleFile } from './locale.js';
+import { startServer } from './server.js';
 import { relative, join } from 'node:path';
 
 const args = process.argv.slice(2);
@@ -96,6 +97,14 @@ if (cmd === '--version' || cmd === '-v') {
     missingKeys: stale.missingKeys,
     changedSinceSync: stale.changedSinceSync,
   });
+} else if (cmd === 'serve') {
+  const { positional, flags } = parseFlags(args.slice(1));
+  const dir = positional[0] ?? '.';
+  const port = typeof flags.port === 'string' ? parseInt(flags.port, 10) : 4317;
+  const { port: actual } = await startServer(dir, port);
+  console.log(`LocalizeLab API serving ${dir} on http://127.0.0.1:${actual}`);
+  // keep process alive
+  await new Promise(() => {});
 } else {
   console.error(`Unknown command: ${cmd}`);
   process.exit(1);

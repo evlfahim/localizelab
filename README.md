@@ -11,6 +11,7 @@ Local-first i18n workbench: scans code, ties every translation key to its usages
 - `npm run build` — build core + web
 - `npm test` — run all tests
 - `npm run dev` — start the web app on localhost:5173
+- `npm run cli -- serve <dir> [--port <n>]` — start the local API server (default port 4317)
 - `npm run cli -- --help` — run the CLI
 
 ## CLI
@@ -19,8 +20,23 @@ Local-first i18n workbench: scans code, ties every translation key to its usages
 - `localize diff <dir> [--source <locale>]` — per-key cross-locale comparison (JSON)
 - `localize stale <dir> [--source <locale>]` — unused/missing/changed-since-HEAD keys (JSON)
 - `localize report <dir> [--source <locale>]` — combined health report (JSON)
+- `localize serve <dir> [--port <n>]` — start the local API server used by the web app
 
 Default source locale is an `en*` locale if present, else the first found.
 
+## Web app
+The web app (`apps/web`) is a Vite + React SPA that talks to the local API server (`localize serve <dir>`) via a `/api` proxy.
+
+1. `npm run build`
+2. `npm run cli -- serve <path-to-project>` — serves the API on 127.0.0.1:4317
+3. `npm run dev` — opens the UI on localhost:5173
+
+The UI has three views:
+- **grid** — translation grid editor with inline cell editing (click a cell to edit, Enter/blur saves, Escape cancels)
+- **diff** — per-key side-by-side comparison with placeholder-mismatch and expansion-risk warnings
+- **health** — per-locale coverage, unused keys, missing keys, and values changed since HEAD
+
+The sidebar lists every key (from code + locales) with badges for unused/missing/placeholder/expansion-risk.
+
 ## Status
-Steps 1-6 done: scaffold, scanner, locale parsers/writers, diff engine, stale-key analysis, CLI. Web UI and one-click edits land in later steps.
+Steps 1-7 done: scaffold, scanner, locale parsers/writers, diff engine, stale-key analysis, CLI, web app (health tree sidebar, locale diff view, translation grid editor with inline cell editing).
