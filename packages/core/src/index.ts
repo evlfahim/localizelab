@@ -5,4 +5,6 @@ export type { ScanResult, Usage } from './scanner.js';
 export { diffLocales, extractPlaceholders, EXPANSION_THRESHOLD } from './diff.js';
 export type { DiffResult, KeyDiff, DiffSummary, PlaceholderMismatch } from './diff.js';
 export { parseLocale, writeLocale, loadLocaleFile, saveLocaleFile, getValue, setValue, detectFormat } from './locale.js';
+export { analyzeStale, findLocaleFiles } from './stale.js';
+export type { StaleReport, UnusedKey, MissingKey, ChangedValue, StaleOptions } from './stale.js';
 export type { LocaleData, LocaleEntry, LocaleFormat } from './locale.js';
